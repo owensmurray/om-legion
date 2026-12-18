@@ -44,20 +44,25 @@ import Control.Exception.Safe (MonadCatch, tryAny)
 import Control.Monad (unless, void, when)
 import Control.Monad.IO.Class (MonadIO(liftIO))
 import Control.Monad.IO.Unlift (MonadUnliftIO)
-import Control.Monad.Logger.CallStack (LoggingT(runLoggingT),
-  MonadLoggerIO(askLoggerIO), LogStr, MonadLogger, logDebug, logError,
-  logInfo)
-import Control.Monad.State (MonadState(get, put), StateT, evalStateT,
-  gets, modify')
+import Control.Monad.Logger.CallStack
+  ( LoggingT(runLoggingT), MonadLoggerIO(askLoggerIO), LogStr, MonadLogger
+  , logDebug, logError, logInfo
+  )
+import Control.Monad.State
+  ( MonadState(get, put), StateT, evalStateT, gets, modify'
+  )
 import Control.Monad.Trans.Class (MonadTrans(lift))
 import Data.Aeson (ToJSON)
 import Data.Binary (Binary)
 import Data.ByteString.Lazy (ByteString)
-import Data.CRDT.EventFold (Event(Output, State),
-  UpdateResult(urEventFold, urOutputs), EventFold, EventId, diffSize,
-  events, infimumId, projParticipants)
-import Data.CRDT.EventFold.Monad (MonadUpdateEF(diffMerge, disassociate,
-  event, fullMerge, participate), EventFoldT, runEventFoldT)
+import Data.CRDT.EventFold
+  ( Event(Output, State), UpdateResult(urEventFold, urOutputs), EventFold
+  , EventId, diffSize, events, infimumId, projParticipants
+  )
+import Data.CRDT.EventFold.Monad
+  ( MonadUpdateEF(diffMerge, disassociate, event, fullMerge, participate)
+  , EventFoldT, runEventFoldT
+  )
 import Data.Default.Class (Default)
 import Data.Function ((&))
 import Data.IORef (IORef, atomicModifyIORef', newIORef, readIORef)
@@ -69,27 +74,41 @@ import Data.UUID.V1 (nextUUID)
 import GHC.Generics (Generic)
 import Network.Socket (PortNumber)
 import OM.Fork (Actor(Msg, actorChan), Race, Responder, race)
-import OM.Legion.Connection (JoinResponse(JoinOk),
-  RuntimeState(RuntimeState, rsBroadcalls, rsCalls, rsClusterState,
-  rsConnections, rsJoins, rsNextId, rsNotify, rsSelf, rsWaiting),
-  EventConstraints, disconnect, peerMessagePort, sendPeer)
-import OM.Legion.MsgChan (MessageId(M), Peer(unPeer), PeerMessage(PMCall,
-  PMCallResponse, PMCast, PMFullMerge, PMMerge, PMOutputs), ClusterName)
-import OM.Legion.RChan (JoinRequest(JoinRequest),
-  RuntimeMessage(ApplyConsistent, ApplyFast, Broadcall, Broadcast,
-  Call, Cast, Eject, FullMerge, GetStats, HandleCallResponse, Join,
-  Merge, Outputs, ReadState, Resend, SendCallResponse), RChan, newRChan,
-  readRChan)
+import OM.Legion.Connection
+  ( JoinResponse(JoinOk)
+  , RuntimeState
+    ( RuntimeState, rsBroadcalls, rsCalls, rsClusterState, rsConnections
+    , rsJoins, rsNextId, rsNotify, rsSelf, rsWaiting
+    )
+  , EventConstraints, disconnect, peerMessagePort, sendPeer
+  )
+import OM.Legion.MsgChan
+  ( MessageId(M), Peer(unPeer)
+  , PeerMessage(PMCall, PMCallResponse, PMCast, PMFullMerge, PMMerge, PMOutputs)
+  , ClusterName
+  )
+import OM.Legion.RChan
+  ( JoinRequest(JoinRequest)
+  , RuntimeMessage
+    ( ApplyConsistent, ApplyFast, Broadcall, Broadcast, Call, Cast, Eject
+    , FullMerge, GetStats, HandleCallResponse, Join, Merge, Outputs, ReadState
+    , Resend, SendCallResponse
+    )
+  , RChan, newRChan, readRChan
+  )
 import OM.Logging (withPrefix)
 import OM.Show (showj, showt)
-import OM.Socket (AddressDescription(AddressDescription), connectServer,
-  openIngress, openServer)
+import OM.Socket
+  ( AddressDescription(AddressDescription), connectServer, openIngress
+  , openServer
+  )
 import OM.Time (MonadTimeSpec(getTime), addTime, diffTimeSpec)
-import Prelude (Applicative(pure), Either(Left, Right), Enum(succ),
-  Eq((/=)), Functor(fmap), Maybe(Just, Nothing), Monad((>>), (>>=),
-  return), Monoid(mempty), Ord((<=), (>=)), Semigroup((<>)), ($), (.),
-  (<$>), (=<<), IO, Int, MonadFail, Show, String, fst, mapM_, maybe,
-  otherwise, seq, sequence_)
+import Prelude
+  ( Applicative(pure), Either(Left, Right), Enum(succ), Eq((/=)), Functor(fmap)
+  , Maybe(Just, Nothing), Monad((>>), (>>=), return), Monoid(mempty)
+  , Ord((<=), (>=)), Semigroup((<>)), ($), (.), (<$>), (=<<), IO, Int, MonadFail
+  , Show, String, fst, mapM_, maybe, otherwise, seq, sequence_
+  )
 import System.Clock (TimeSpec)
 import System.Random.Shuffle (shuffleM)
 import qualified Data.Binary as Binary

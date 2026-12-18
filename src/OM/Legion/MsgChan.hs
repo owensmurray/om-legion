@@ -20,25 +20,28 @@ module OM.Legion.MsgChan (
   stream,
 ) where
 
-import Control.Concurrent.STM (TVar, atomically, newTVarIO, readTVar,
-  retry, writeTVar)
+import Control.Concurrent.STM
+  ( TVar, atomically, newTVarIO, readTVar, retry, writeTVar
+  )
 import Control.Monad (join)
 import Control.Monad.IO.Class (MonadIO(liftIO))
 import Data.Aeson (FromJSON, FromJSONKey, ToJSON, ToJSONKey)
 import Data.Binary (Binary, Word64)
 import Data.ByteString.Lazy (ByteString)
-import Data.CRDT.EventFold (Event(Output, State), Diff, EventFold,
-  EventId)
+import Data.CRDT.EventFold (Event(Output, State), Diff, EventFold, EventId)
 import Data.Foldable (traverse_)
 import Data.Map (Map)
 import Data.String (IsString)
 import Data.Text (Text)
 import Data.UUID (UUID)
 import GHC.Generics (Generic)
+import Prelude
+  ( Applicative(pure), Bool(False, True), Maybe(Just, Nothing), Monad((>>=))
+  , ($), (++), (.), (<$>), Eq, Ord, Show, filter
+  )
+import Streaming.Prelude (Of, Stream)
 import Web.HttpApiData (FromHttpApiData, ToHttpApiData)
-import Streaming.Prelude (Stream, Of)
 import qualified Streaming.Prelude as Stream
-
 
 {- | A specialized channel for outgoing peer messages.  -}
 newtype MsgChan e = MsgChan

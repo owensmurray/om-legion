@@ -24,8 +24,10 @@ import Control.Concurrent.Async (async)
 import Control.Exception.Safe (finally, tryAny)
 import Control.Monad (void)
 import Control.Monad.IO.Class (MonadIO(liftIO))
-import Control.Monad.Logger.CallStack (LoggingT(runLoggingT),
-  MonadLoggerIO(askLoggerIO), MonadLogger, logDebug, logInfo)
+import Control.Monad.Logger.CallStack
+  ( LoggingT(runLoggingT), MonadLoggerIO(askLoggerIO), MonadLogger, logDebug
+  , logInfo
+  )
 import Control.Monad.State (MonadState(get), modify)
 import Data.Aeson (ToJSON)
 import Data.Binary (Binary)
@@ -37,16 +39,19 @@ import Data.Map (Map)
 import GHC.Generics (Generic)
 import Network.Socket (PortNumber)
 import OM.Fork (Responder)
-import OM.Legion.MsgChan (Peer(unPeer), ClusterName, MessageId,
-  PeerMessage, close, enqueueMsg, newMsgChan, stream)
+import OM.Legion.MsgChan
+  ( Peer(unPeer), ClusterName, MessageId, PeerMessage, close, enqueueMsg
+  , newMsgChan, stream
+  )
 import OM.Show (showt)
 import OM.Socket (AddressDescription(AddressDescription), openEgress)
-import Prelude (Applicative(pure), Bool(False, True), Either(Left, Right),
-  Maybe(Just, Nothing), Monad((>>=)), Semigroup((<>)), Eq, IO, Show)
+import Prelude
+  ( Applicative(pure), Bool(False, True), Either(Left, Right)
+  , Maybe(Just, Nothing), Monad((>>=)), Semigroup((<>)), Eq, IO, Show
+  )
 import System.Clock (TimeSpec)
 import qualified Data.Map as Map
 import qualified Streaming.Prelude as Stream
-
 
 {- | A handle on the connection to a peer. -}
 newtype Connection e = Connection
