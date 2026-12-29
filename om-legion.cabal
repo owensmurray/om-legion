@@ -1,6 +1,6 @@
 cabal-version:       3.0
 name:                om-legion
-version:             6.9.0.10
+version:             6.10.0.0
 synopsis:            Legion Framework.
 description:         Framework for managing shared, replicated state across a
                      number of homogeneous nodes.
@@ -19,7 +19,7 @@ extra-source-files:
 
 common dependencies
   build-depends:
-    , aeson              >= 2.2.1.0  && < 2.3
+    , aeson              >= 2.2.1.0  && < 2.4
     , async              >= 2.2.5    && < 2.3
     , base               >= 4.19.0.0 && < 4.23
     , binary             >= 0.8.9.1  && < 0.9
@@ -32,10 +32,10 @@ common dependencies
     , monad-logger       >= 0.3.40   && < 0.4
     , mtl                >= 2.3.1    && < 2.4
     , network            >= 3.1.4.0  && < 3.3
-    , om-fork            >= 0.7.1.9  && < 0.8
+    , om-fork            >= 0.8.0.0  && < 0.9
     , om-logging         >= 1.1.0.8  && < 1.2
     , om-show            >= 0.1.2.9  && < 0.2
-    , om-socket          >= 1.0.0.0  && < 1.1
+    , om-socket          >= 1.1.0.0  && < 1.2
     , om-time            >= 0.3.0.4  && < 0.4
     , random-shuffle     >= 0.0.4    && < 0.1
     , safe-exceptions    >= 0.1.7.4  && < 0.2

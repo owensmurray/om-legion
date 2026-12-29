@@ -43,7 +43,7 @@ import Control.Concurrent (threadDelay)
 import Control.Exception.Safe (MonadCatch, tryAny)
 import Control.Monad (unless, void, when)
 import Control.Monad.IO.Class (MonadIO(liftIO))
-import Control.Monad.IO.Unlift (MonadUnliftIO)
+import Control.Monad.IO.Unlift (MonadUnliftIO, askRunInIO)
 import Control.Monad.Logger.CallStack
   ( LoggingT(runLoggingT), MonadLoggerIO(askLoggerIO), LogStr, MonadLogger
   , logDebug, logError, logInfo
@@ -131,7 +131,7 @@ type MonadConstraints m =
   , MonadLoggerIO m
   , MonadTimeSpec m
   , MonadUnliftIO m
-  , Race
+  , Race m
   )
 
 
@@ -325,12 +325,11 @@ executeRuntime
      , Eq (Output e)
      , Eq e
      , Event Peer e
-     , MonadCatch m
      , MonadFail m
      , MonadLoggerIO m
      , MonadTimeSpec m
      , MonadUnliftIO m
-     , Race
+     , Race m
      , Show (Output e)
      , Show (State e)
      , Show e
@@ -364,32 +363,37 @@ executeRuntime
     peerStats
   = do
     {- Start the various messages sources. -}
-    race "om-legion peer listener" runPeerListener
-    race "om-legion join listener" runJoinListener
+    runInIO <- askRunInIO
+    race "om-legion peer listener" $
+      liftIO (runInIO runPeerListener)
+    race "om-legion join listener" $
+      liftIO (runInIO runJoinListener)
     race "om-legion periodic resend" runPeriodicResent
     race "om-legion message handler" $
-      (`evalStateT` rts)
-        (
-          let
-            -- handleMessages :: StateT (RuntimeState e3) m Void
-            handleMessages = do
-              msg <- readRChan runtimeChan
-              RuntimeState {rsClusterState = cluster1} <- get
-              logDebug $ "Handling: " <> showt msg
-              handleRuntimeMessage msg
-              RuntimeState {rsClusterState = cluster2} <- get
-              when (cluster1 /= cluster2) $
-                logDebug $ "New Cluster State: " <> showj cluster2
-                -- propagate
-              handleBroadcallTimeouts
-              handleOutstandingJoins
-              handleMessages
-          in do
-            liftIO $ rsNotify rts (rsClusterState rts)
-            handleMessages
-        )
+      liftIO $
+        runInIO $
+          (`evalStateT` rts)
+            (
+              let
+                -- handleMessages :: StateT (RuntimeState e3) m Void
+                handleMessages = do
+                  msg <- readRChan runtimeChan
+                  RuntimeState {rsClusterState = cluster1} <- get
+                  logDebug $ "Handling: " <> showt msg
+                  handleRuntimeMessage msg
+                  RuntimeState {rsClusterState = cluster2} <- get
+                  when (cluster1 /= cluster2) $
+                    logDebug $ "New Cluster State: " <> showj cluster2
+                    -- propagate
+                  handleBroadcallTimeouts
+                  handleOutstandingJoins
+                  handleMessages
+              in do
+                liftIO $ rsNotify rts (rsClusterState rts)
+                handleMessages
+            )
   where
-    runPeerListener :: (MonadLoggerIO m, MonadFail m) => m ()
+    runPeerListener :: (MonadFail m, MonadLoggerIO m, Race m) => m ()
     runPeerListener =
       let
         addy :: AddressDescription
@@ -426,11 +430,9 @@ executeRuntime
         & Stream.mapM_ (Fork.cast runtimeChan)
 
     runJoinListener
-      :: ( MonadCatch m
-         , MonadFail m
-         , MonadLogger m
-         , MonadUnliftIO m
-         , Race
+      :: ( MonadFail m
+         , MonadLoggerIO m
+         , Race m
          )
       => m ()
     runJoinListener =
